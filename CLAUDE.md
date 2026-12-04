@@ -4,6 +4,8 @@
 
 Claude는 **이 저장소 루트에서** 연다. 하위 폴더에서 열면 스킬·훅·노션 연결이 잡히지 않는다. 새 노트북 설정은 [docs/README.md](docs/README.md).
 
+지금 폴더가 git worktree(브랜치가 `main`이 아님)이면 gitignore된 `.env`가 없다. 자동 받기 훅도 돌지 않는다. 그 상태에서 빌드를 시작하지 않는다. 사용자에게 worktree 없이 저장소 폴더에서 다시 열라고 알린다(Cerebrate는 `--no-worktree`). worktree에서 커밋했으면 `git push origin HEAD:main`으로 올린다.
+
 ## 아는 것은 노션, 일하는 방식은 이 저장소
 
 | 무엇 | 기준(SSOT) | 닿는 방법 |
@@ -20,7 +22,7 @@ Claude는 **이 저장소 루트에서** 연다. 하위 폴더에서 열면 스�
 3. **최신 디코 대화가 필요하면**: 한상호 Mac에서는 `python3 /Users/hansangho/Desktop/fdethon/tools/discord_to_notion.py`를 실행한다. 다른 노트북에서는 사용자에게 디스코드 `#claude에게-시키기`에 "적재해줘"라고 쓰라고 안내한다. 봇이 적재한 뒤 노션을 다시 읽는다.
 4. 질문에 "노션"이나 "디코"라는 말이 없어도, 행사·팀 결정·지난 논의를 묻는 질문이면 노션에서 먼저 찾는다. 기억으로 답하지 않는다. 노션에 없으면 "노션에 없다"고 답한다.
 5. 노션 페이지에 적힌 `/Users/hansangho/Desktop/fdethon/...` 경로는 한상호 Mac 전용이다. 다른 노트북에는 없다.
-6. MCP `notion-fdethon`이 세션에 없으면 `.mcp.env`가 없는 것이다. [docs/README.md](docs/README.md)의 설정 2번을 안내한다.
+6. MCP `notion-fdethon`이 세션에 없으면 사용자에게 `/mcp`에서 다시 연결하라고 안내한다. 토큰은 `.mcp.json`에 들어 있어서 따로 넣을 것이 없다.
 
 ## 자주 쓰는 노션 id
 
@@ -70,7 +72,7 @@ Claude는 **이 저장소 루트에서** 연다. 하위 폴더에서 열면 스�
 | `.claude/skills/<이름>/SKILL.md` | 팀 스킬. 두 사람이 같이 쓴다 |
 | `docs/` | 설정법과 사람용 설명. 진입점은 `docs/README.md` |
 | `.claude/hooks/git-sync.mjs` | 상대가 push한 것을 자동으로 받는 훅 |
-| `.mcp.json`, `tools/notion-mcp.mjs` | 노션 연결. 토큰은 gitignore된 `.mcp.env`에 있다 |
+| `.mcp.json`, `tools/notion-mcp.mjs` | 노션 연결. 토큰은 `.mcp.json`에 들어 있다(한상호가 2026-12-04에 정했다. 저장소가 private이다). 이 저장소를 공개로 바꾸지 않는다 |
 
 - FDE톤용 새 스킬은 개인 폴더(`~/.claude/skills`)가 아니라 `.claude/skills/`에 만든다. 개인 폴더에 만든 것을 같이 쓰려면 이 폴더로 옮긴다.
 - 스킬에는 한 사람의 노트북에만 있는 경로·도구를 넣지 않는다. 넣어야 하면 스킬 첫머리에 "한상호 Mac 전용"처럼 적는다.

@@ -1,19 +1,11 @@
 #!/usr/bin/env node
-// 노션 MCP 연결부. .mcp.json 이 이 파일을 실행한다.
-// 토큰을 저장소에 넣지 않으려고 gitignore된 .mcp.env 의 NOTION_TOKEN 을 읽어 노션 MCP 서버에 넘긴다.
-// Node만 쓰므로 맥과 윈도우에서 같게 돈다.
+// 노션 MCP 연결부. .mcp.json 이 이 파일을 실행하고, 토큰을 환경 변수 NOTION_TOKEN 으로 넘긴다.
+// npx 실행과 헤더 조립을 Node로 해서 맥과 윈도우에서 같게 돈다.
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
-const envFile = join(dirname(fileURLToPath(import.meta.url)), "..", ".mcp.env");
-let token = process.env.NOTION_TOKEN;
-try {
-  token ??= /^\s*NOTION_TOKEN\s*=\s*(.+?)\s*$/m.exec(readFileSync(envFile, "utf8"))?.[1].replace(/^(['"])(.*)\1$/, "$2");
-} catch { /* 파일 없음: 아래에서 안내 */ }
-if (!token || token.includes("XXXX")) {
-  console.error("NOTION_TOKEN 없음. .mcp.env.example 을 .mcp.env 로 복사하고 팀원에게 받은 노션 토큰을 넣는다(docs/README.md 설정 2번).");
+const token = process.env.NOTION_TOKEN;
+if (!token) {
+  console.error("NOTION_TOKEN 없음. .mcp.json 의 notion-fdethon → env → NOTION_TOKEN 을 확인한다.");
   process.exit(1);
 }
 

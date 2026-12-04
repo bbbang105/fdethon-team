@@ -13,26 +13,24 @@
    cd fdethon-team
    ```
 
-2. 노션 토큰을 넣는다. 토큰은 팀원에게 DM으로 받는다.
-
-   ```bash
-   cp .mcp.env.example .mcp.env   # .mcp.env 의 NOTION_TOKEN= 뒤를 받은 토큰으로 바꾼다
-   ```
-
-3. 팀 코드를 넣는다. 팀 코드는 노션 `한눈에`의 `링크` 절에 있다.
+2. 팀 코드를 넣는다. 팀 코드는 노션 `한눈에`의 `링크` 절에 있다.
 
    ```bash
    cp .env.example .env           # .env 의 STRATA_CODE= 뒤를 팀 코드로 바꾼다
    node ready.mjs                 # 전부 [됨] 이면 끝
    ```
 
-4. **이 폴더에서** Claude Code를 연다. 처음 열면 훅과 MCP를 믿을지 묻는다. 허용한다.
+3. **이 폴더에서** Claude Code를 연다. 처음 열면 훅과 MCP를 믿을지 묻는다. 허용한다.
 
    ```bash
    claude
    ```
 
-5. 확인한다. Claude에게 "노션 한눈에 읽고 내일 몇 시 시작인지 말해줘"라고 묻는다. 시각을 답하면 설정이 끝난 것이다.
+4. 확인한다. Claude에게 "노션 한눈에 읽고 내일 몇 시 시작인지 말해줘"라고 묻는다. 시각을 답하면 설정이 끝난 것이다.
+
+노션 토큰은 넣을 필요가 없다. `.mcp.json`에 들어 있다(2026-12-04 한상호 결정. 저장소가 private이고 토큰은 `FDE 해커톤` 페이지에만 닿는다). 전에 만든 `.mcp.env`가 있으면 지워도 된다.
+
+Cerebrate 앱처럼 세션마다 git worktree를 따로 만드는 도구에서는 `.env`가 worktree에 없다. 빌드 세션은 worktree 없이 이 폴더에서 바로 연다(Cerebrate는 `cerebrate user-session start <이름> --workspace <이 폴더> --no-worktree`).
 
 ## 어디에 무엇이 있나
 
@@ -43,7 +41,7 @@
 | 팀 스킬과 새 스킬 넣는 법 | [.claude/skills/README.md](../.claude/skills/README.md) |
 | 주최 측 사전 준비 안내 원문 | [README.md](../README.md) |
 | 대회 서버 주소·팀 코드 | `.env` (git에 없다) |
-| 노션 토큰 | `.mcp.env` (git에 없다) |
+| 노션 토큰 | `.mcp.json` (git에 있다) |
 | 대회 중 받은 자료(의뢰서, 녹음, 메모) | 노션·디스코드에 올려서 쓴다. 작업 폴더에 받은 파일은 `local/` (git에 없다) |
 
 ## 서로 맞추는 방식
@@ -60,7 +58,8 @@
 
 | 증상 | 할 일 |
 |---|---|
-| Claude가 노션을 못 읽는다 | `.mcp.env`가 있는지, 토큰이 맞는지 본다. Claude Code에서 `/mcp`로 `notion-fdethon` 상태를 본다 |
+| Claude가 노션을 못 읽는다 | Claude Code에서 `/mcp`로 `notion-fdethon` 상태를 보고 다시 연결한다. 안 되면 `git pull` 뒤 Claude Code를 다시 연다 |
+| `.env`가 없다고 나온다 | git worktree 안에서 열린 세션이다. worktree 없이 이 폴더에서 다시 연다 |
 | 스킬·훅이 안 잡힌다 | 저장소 루트에서 Claude Code를 열었는지 본다 |
 | 디스코드 최신 대화가 노션에 없다 | 디스코드 `#claude에게-시키기`에 "적재해줘"라고 쓴다 |
 | `node ready.mjs`가 [안 됨] | 출력에 고칠 방법이 같이 나온다 |
