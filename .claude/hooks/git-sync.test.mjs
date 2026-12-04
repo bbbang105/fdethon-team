@@ -2,7 +2,7 @@
 // 임시 폴더에 원격 1개와 노트북 2대(a, b)를 만들고 훅이 a를 어떻게 바꾸는지 본다. 네트워크를 쓰지 않는다.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -65,4 +65,17 @@ test("충돌하면 되돌리고 내 커밋을 그대로 둔다", () => {
 test("받을 것이 없으면 아무것도 출력하지 않는다", () => {
   const { a } = setup();
   assert.equal(hook(a), "");
+});
+
+test("git worktree에서도 받고, .env 가 없으면 .env.team 으로 만든다", () => {
+  const { a, b } = setup();
+  commit(b, ".env.team", "STRATA_CODE=T\n");
+  sh(b, "push", "-q");
+  const wt = join(a, "..", "wt");
+  sh(a, "worktree", "add", "-q", "--track", "-b", "session/x", wt, "origin/main");
+  const out = hook(wt);
+  assert.match(out, /커밋 1개를 받았다/);
+  assert.match(out, /\.env 가 없어서/);
+  assert.equal(readFileSync(join(wt, ".env"), "utf8"), "STRATA_CODE=T\n");
+  assert.equal(hook(wt), "");
 });

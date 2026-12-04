@@ -7,9 +7,10 @@
 //   내 커밋이 없다              → fast-forward만 한다. 고치던 파일과 겹치면 git이 거부하고, 알리기만 한다.
 //   내 커밋이 있고 폴더가 깨끗  → rebase. 충돌하면 rebase --abort로 되돌리고 알린다.
 //   내 커밋이 있고 고치던 중    → 받지 않고 알린다.
+// .env 만들기: .env 는 gitignore라서 새 clone과 git worktree에는 없다. 없으면 추적되는 .env.team 을 복사한다.
 // 판정하지 못하는 자리(네트워크 없음, upstream 없음)는 조용히 넘어간다. 작업을 막지 않는다.
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -52,7 +53,7 @@ function sync() {
     }
   }
   try { [ahead] = count(); } catch { /* 넘어감 */ }
-  if (ahead) notes.push(`push하지 않은 커밋이 ${ahead}개 있다. 노트북 장애에 대비해 git push 를 한다.`);
+  if (ahead) notes.push(`push하지 않은 커밋이 ${ahead}개 있다. 노트북 장애에 대비해 git push origin HEAD:main 을 한다.`);
   return notes;
 }
 
@@ -61,6 +62,10 @@ try { event = JSON.parse(readFileSync(0, "utf8")).hook_event_name ?? event; } ca
 
 let notes = [];
 try { notes = sync(); } catch { /* 훅 오류로 작업을 막지 않는다 */ }
+try {
+  const env = join(ROOT, ".env");
+  if (!existsSync(env)) { copyFileSync(join(ROOT, ".env.team"), env); notes.push(".env 가 없어서 .env.team 을 복사해 만들었다."); }
+} catch { /* .env.team 없음 */ }
 if (notes.length) {
   const msg = `[git-sync] ${notes.join(" / ")}`;
   console.log(JSON.stringify({ systemMessage: msg, hookSpecificOutput: { hookEventName: event, additionalContext: msg } }));

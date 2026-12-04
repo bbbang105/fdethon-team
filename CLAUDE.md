@@ -4,7 +4,7 @@
 
 Claude는 **이 저장소 루트에서** 연다. 하위 폴더에서 열면 스킬·훅·노션 연결이 잡히지 않는다. 새 노트북 설정은 [docs/README.md](docs/README.md).
 
-지금 폴더가 git worktree(브랜치가 `main`이 아님)이면 gitignore된 `.env`가 없다. 자동 받기 훅도 돌지 않는다. 그 상태에서 빌드를 시작하지 않는다. 사용자에게 worktree 없이 저장소 폴더에서 다시 열라고 알린다(Cerebrate는 `--no-worktree`). worktree에서 커밋했으면 `git push origin HEAD:main`으로 올린다.
+지금 폴더가 git worktree(브랜치가 `main`이 아니라 `session/…`)여도 그대로 일한다. 자동 받기 훅은 worktree에서도 돌고, `.env`는 훅이 `.env.team`에서 만든다. 다른 점은 두 가지다. 올릴 때는 `git push origin HEAD:main`을 쓴다. gitignore된 파일(`local/`, 데이터 파일)은 그 worktree에만 있고 대화가 끝나면 worktree와 함께 지워진다. 그래서 받은 자료는 바로 노션·디스코드에 올리고, 코드는 자주 커밋하고 push한다.
 
 ## 아는 것은 노션, 일하는 방식은 이 저장소
 
@@ -60,7 +60,7 @@ Claude는 **이 저장소 루트에서** 연다. 하위 폴더에서 열면 스�
 ## 빌드
 
 - 빌드 전에 노션 `한눈에`의 "12/4 갱신" 절과 `해커톤 정보` 3절(서약에서 읽히는 현장)을 읽는다. 대회 서버, 호출 한도, 16:15 인계 규칙이 거기에 있다.
-- 대회 서버 주소와 팀 코드는 `.env`(`STRATA_URL`, `STRATA_CODE`)에 있다. `.env`는 커밋하지 않는다.
+- 대회 서버 주소와 팀 코드는 `.env`(`STRATA_URL`, `STRATA_CODE`)에 있다. `.env`는 커밋하지 않는다(`ready.mjs`가 막는다). 같은 내용의 `.env.team`이 저장소에 있고, `.env`가 없으면 훅이 복사해 만든다(한상호가 2026-12-04에 정했다. 저장소가 private이다). 팀 코드를 바꿀 때는 `.env.team`을 고친다.
 - 당일 참가자 키트는 이 저장소 루트에 푼다. 키트 코드는 `.env`를 그대로 읽는다.
 - 환경 점검은 `node ready.mjs`다. 주최 측 안내 원문은 [README.md](README.md).
 - 오래 도는 프로그램은 `caffeinate -dims`를 앞에 붙여 실행한다(Mac이 잠들지 않게).
@@ -71,7 +71,7 @@ Claude는 **이 저장소 루트에서** 연다. 하위 폴더에서 열면 스�
 |---|---|
 | `.claude/skills/<이름>/SKILL.md` | 팀 스킬. 두 사람이 같이 쓴다 |
 | `docs/` | 설정법과 사람용 설명. 진입점은 `docs/README.md` |
-| `.claude/hooks/git-sync.mjs` | 상대가 push한 것을 자동으로 받는 훅 |
+| `.claude/hooks/git-sync.mjs` | 상대가 push한 것을 자동으로 받는 훅. `.env`가 없으면 `.env.team`에서 만든다 |
 | `.mcp.json`, `tools/notion-mcp.mjs` | 노션 연결. 토큰은 `.mcp.json`에 들어 있다(한상호가 2026-12-04에 정했다. 저장소가 private이다). 이 저장소를 공개로 바꾸지 않는다 |
 
 - FDE톤용 새 스킬은 개인 폴더(`~/.claude/skills`)가 아니라 `.claude/skills/`에 만든다. 개인 폴더에 만든 것을 같이 쓰려면 이 폴더로 옮긴다.
@@ -81,7 +81,7 @@ Claude는 **이 저장소 루트에서** 연다. 하위 폴더에서 열면 스�
 
 ## Git
 
-- 브랜치는 `main` 하나다. PR 없이 직접 push한다.
+- 브랜치는 `main` 하나다. PR 없이 직접 push한다. 명령은 `git push origin HEAD:main`이다(worktree의 `session/…` 브랜치에서도 같다).
 - `git add -A`와 `git add .`를 쓰지 않는다. 바꾼 파일만 이름으로 추가한다(회사 자료가 섞여 올라가는 것을 막는다).
 - 커밋 메시지에 무엇을 왜 바꿨는지 적는다. 서약 2번의 "변경 사유"와 피칭 질의에 쓴다.
 - force push를 하지 않는다.
