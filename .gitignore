@@ -4,3 +4,11 @@ node_modules/
 *.csv
 *.xlsx
 *.xls
+
+# 팀 하네스
+.mcp.env
+.claude/settings.local.json
+local/
+*.m4a
+*.mp3
+*.wav

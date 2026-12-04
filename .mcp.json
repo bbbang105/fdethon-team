@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "notion-fdethon": {
+      "command": "node",
+      "args": ["tools/notion-mcp.mjs"]
+    }
+  }
+}
