@@ -82,6 +82,7 @@ Claude는 **이 저장소 루트에서** 연다. 하위 폴더에서 열면 스�
 ## Git
 
 - 브랜치는 `main` 하나다. PR 없이 직접 push한다. 명령은 `git push origin HEAD:main`이다(worktree의 `session/…` 브랜치에서도 같다).
+- push가 거부되면 상대가 먼저 올린 것이다. `git pull --rebase origin main` 뒤 다시 push한다. 충돌하면 겹친 파일만 풀고 `git rebase --continue`를 한다. merge 커밋을 만들지 않는다.
 - `git add -A`와 `git add .`를 쓰지 않는다. 바꾼 파일만 이름으로 추가한다(회사 자료가 섞여 올라가는 것을 막는다).
 - 커밋 메시지에 무엇을 왜 바꿨는지 적는다. 서약 2번의 "변경 사유"와 피칭 질의에 쓴다.
 - force push를 하지 않는다.
