@@ -339,7 +339,7 @@ export function handle({ round, state, skus, base, tables, inbox, fresh, memory,
     // 1) 검품 조(이도겸 파트장과 약속): 전날 검품 대기가 12,000장을 넘을 때만 2조. 아니면 우리가 올린 값을 놓아 1조로 돌린다
     const stuck = skus.reduce((a, s) => a + (s.in_inspection ?? 0), 0);
     if (state.levers && "inspectors" in state.levers) {
-      if (stuck > 12000) levers.inspectors = 2;
+      if (stuck > 12000) levers.inspectors = 2; // 25FW 검증: 2조 +4.21억, 3조 +3.98억이라 2조까지만
       else if (state.lever_from?.inspectors === "tool") levers.inspectors = null;
     }
 
@@ -352,6 +352,18 @@ export function handle({ round, state, skus, base, tables, inbox, fresh, memory,
     const daily = (s) => { const d = 7 - (s.stockout_days_7d ?? 0); return d > 0 ? (s.sold_7d ?? 0) / d : 0; };
     const avail = (s, untilIso) => (s.on_hand ?? 0) + (s.in_inspection ?? 0) + (s.on_order ?? []).filter((o) => !untilIso || o.ship_date <= untilIso).reduce((a, o) => a + o.qty, 0);
     const IN_DAYS = 7; // 공장 출고 뒤 운송·검품에 드는 날(어림)
+    // 납기 지연: 해외 공장(공장 50일 이상)이 메신저로 알린 춘절 휴무. 생산 기간이 휴무에 걸리면 25FW 실적대로 36일 늦는다
+    //   (25FW: 칭다오 65일 상품을 27일째에 지금 리오더 → 128일째 입고 = 65+36일. 정기 리오더 800장·1,500장도 같은 식으로 시즌 뒤에 들어왔다)
+    let hol = null;
+    for (const doc of inbox.docs) {
+      const m = doc.body.match(/放假[^：:\n]*[：:]\s*(\d{1,2})月(\d{1,2})日\s*至\s*(\d{1,2})月(\d{1,2})日/) ?? doc.body.match(/(?:춘절|설|연휴|휴무)[^\n]*?(\d{1,2})[/.월]\s*(\d{1,2})일?\s*[~\-–]\s*(\d{1,2})[/.월]\s*(\d{1,2})/);
+      if (!m) continue;
+      const a = fillDate(null, m[1], m[2]), b = fillDate(null, m[3], m[4]);
+      if (a && b && b > a) { hol = { from: Math.round((a - startDate) / DAY), to: Math.round((b - startDate) / DAY), text: `${m[1]}/${m[2]}~${m[3]}/${m[4]}`, doc: doc.id }; break; }
+    }
+    const HOL_LATE = 36;
+    const late = (s, orderDay) => (hol && (s.factory_leadtime_days ?? 0) >= 50 && orderDay <= hol.to && orderDay + (s.factory_leadtime_days ?? 0) >= hol.from ? HOL_LATE : 0);
+    const holNote = (s, orderDay) => (late(s, orderDay) ? ` 춘절 휴무(${hol.text}, ${hol.doc})에 걸려 ${HOL_LATE}일 더 늦는다.` : "");
     const done = new Set();
     const reorder = (s, qty, why) => {
       if (!can("reorder_now") || !s.scheduled || s.recalled || done.has(s.sku_id)) return false;
@@ -369,31 +381,33 @@ export function handle({ round, state, skus, base, tables, inbox, fresh, memory,
       const s = bySku.get(e.sku_id); if (!s) continue;
       const d = daily(s), lead = s.factory_leadtime_days ?? 0;
       const toExpo = Math.round((new Date(`${e.date}T00:00:00Z`) - today) / DAY);
-      const arrive = day + lead + IN_DAYS;
+      const arrive = day + lead + late(s, day) + IN_DAYS;
       const label = e.plan ? `협찬 공문 ${e.doc}: ${md(e.date)} ${e.kind ?? "노출"}` : `판매 급증 알림 ${e.doc}: ${md(e.date)}부터 ${e.note || "유입 급증"}`;
-      act("inspect_first", s.sku_id, true, `${label}. 이 상품 물량을 검품 줄 맨 앞으로 보내 노출 수요에 맞춘다(검품 대기 ${n0(s.in_inspection ?? 0)}장, 들어올 발주 ${n0(avail(s) - (s.on_hand ?? 0) - (s.in_inspection ?? 0))}장).`);
-      if (arrive > SEASON_DAYS - 14) continue; // 시즌 끝 2주 전까지 못 들어오면 걸지 않는다
+      if ((s.in_inspection ?? 0) > 0) act("inspect_first", s.sku_id, true, `${label}. 이 상품 물량을 검품 줄 맨 앞으로 보내 노출 수요에 맞춘다(검품 대기 ${n0(s.in_inspection ?? 0)}장, 들어올 발주 ${n0(avail(s) - (s.on_hand ?? 0) - (s.in_inspection ?? 0))}장).`);
+      if (arrive > SEASON_DAYS - 14) continue; // 시즌 끝 2주 전까지 못 들어오면 걸지 않는다(춘절에 걸리는 해외 공장 포함)
       if (e.plan && toExpo > 0) {
         const left = avail(s, e.date) - d * toExpo;
         const size = d * (lead + SPARE) - left;
-        const reach = lead + IN_DAYS <= toExpo ? "노출 전에 들어온다" : `노출 ${lead + IN_DAYS - toExpo}일 뒤에 들어온다`;
+        const reach = lead + late(s, day) + IN_DAYS <= toExpo ? "노출 전에 들어온다" : `노출 ${lead + IN_DAYS - toExpo}일 뒤에 들어온다`;
         if (size > 0) reorder(s, size, `${label}까지 ${toExpo}일. 공장 ${lead}일+입고·검품 ${IN_DAYS}일이라 ${reach}. 하루 ${n0(d)}장×(공장 ${lead}+여유 ${SPARE}일) − 노출일 예상 재고 ${n0(left)}장 = ${n0(size)}장.`);
       } else {
         const size = d * (lead + IN_DAYS) - avail(s); // 이미 오른 판매 속도가 입고 때까지 이어진다고 본다
-        if (size > 0) reorder(s, size, `${label}. 최근 7일 하루 ${n0(d)}장×(공장 ${lead}+입고·검품 ${IN_DAYS}일) − 재고·발주 ${n0(avail(s))}장 = ${n0(size)}장.`);
+        if (size > 0 && lead < 50) reorder(s, size, `${label}. 최근 7일 하루 ${n0(d)}장×(공장 ${lead}+입고·검품 ${IN_DAYS}일) − 재고·발주 ${n0(avail(s))}장 = ${n0(size)}장.`);
       }
     }
+    // 품절 위험만 보고 거는 지금 리오더는 넣지 않는다: 25FW 검증에서 작은 지금 리오더가 더 큰 정기 리오더를 밀어내 −0.94억이었다
     mem.exposures.push(...expo);
     const expoSkus = new Set(mem.exposures.map((e) => e.sku_id));
 
     // 4) 상품마다: 정기 리오더가 시즌 안에 못 들어오면 멈추고, 재고가 0인데 물량이 대기 중이면 검품 우선
-    const nextMeeting = 14; // 정기 회의는 4주마다라 평균 2주 뒤에 결정된다고 본다
+    // 정기 회의는 4주마다(25FW 리오더 입고일로 거꾸로 세면 12·40·68·96일째). 이 턴 뒤 첫 회의에 걸었을 때 들어오는 날을 본다
+    const meet = [12, 40, 68, 96].find((m) => m >= day);
     for (const s of skus) {
       if (!s.launched && !s.scheduled) continue;
       const lead = s.factory_leadtime_days ?? 0;
-      const arrive = day + nextMeeting + lead + IN_DAYS;
-      if (arrive >= SEASON_DAYS && !expoSkus.has(s.sku_id) && s.overrides?.reorder_scale !== 0) {
-        act("reorder_scale", s.sku_id, 0, `공장 ${lead}일: 다음 정기 회의(약 ${day + nextMeeting}일째)에 걸어도 ${arrive}일째에 들어와 시즌 ${SEASON_DAYS}일 안에 팔 날이 없다. 25FW에도 칭다오 리오더 800장이 시즌 안에 못 들어와 재고 평가손이 됐다. 이 상품만 정기 리오더를 멈춘다.`);
+      const arrive = meet == null ? SEASON_DAYS : meet + lead + late(s, meet) + 1;
+      if (arrive >= SEASON_DAYS - 7 && !expoSkus.has(s.sku_id) && s.overrides?.reorder_scale !== 0) {
+        act("reorder_scale", s.sku_id, 0, meet == null ? `남은 정기 회의가 없다(${day}일째). 이 상품만 정기 리오더를 멈춘다.` : `공장 ${lead}일: 다음 정기 회의(${meet}일째)에 걸면 ${arrive}일째에 들어와 시즌 ${SEASON_DAYS}일 안에 팔 날이 1주도 없다.${holNote(s, meet)} 25FW에도 해외 공장 정기 리오더 2,300장이 시즌 뒤에 들어왔다. 이 상품만 정기 리오더를 멈춘다.`);
       }
       if ((s.on_hand ?? 0) === 0 && ((s.in_inspection ?? 0) > 0) && !expoSkus.has(s.sku_id) && !s.overrides?.inspect_first) {
         act("inspect_first", s.sku_id, true, `창고 재고 0장인데 검품 대기 ${n0(s.in_inspection)}장: 팔 물건이 검품 줄에 묶여 있어 맨 앞으로 보낸다(전체 검품 대기 ${n0(stuck)}장).`);
