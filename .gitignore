@@ -12,3 +12,6 @@ local/
 *.m4a
 *.mp3
 *.wav
+
+# API 탐색 결과(회사 데이터)
+_explore/
