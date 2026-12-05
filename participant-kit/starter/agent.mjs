@@ -145,7 +145,7 @@ export function handle({ round, state, skus, base, tables, inbox, fresh, memory,
     ningbo: { 로고니트: "로고 인타르시아 니트", 면니트: "에센셜 코튼 니트", 눈꽃니트: "노르딕 자카드 니트", 조끼: "케이블 니트 베스트", 울비니: "울 블렌드 비니", 숄칼라: "숄칼라 니트 풀오버", 카라니트: "니트 폴로", 니트후드: "니트 후드 집업", 반집업: "하프집업 니트", "램스울 라운드": "램스울 크루넥 니트", 집업가디건: "풀집업 니트 카디건", 꽈배기니트: "오버핏 케이블 니트", 목도리: "케이블 머플러", 모헤어: "모헤어 터치 니트" },
     qingdao: { 숏패딩: "웰론 숏 패딩", 항공점퍼: "MA-1 점퍼", 후리스: "플리스 집업 재킷", 워크자켓: "워크 초어 재킷", 건빵바지: "나일론 투턱 카고 팬츠", 골덴바지: "코듀로이 와이드 팬츠", 야구모자: "로고 볼캡", 뽀글이: "하이넥 보아 플리스", 조끼: "경량 다운 베스트" },
     suzhou: { 싱글코트: "오버핏 싱글 코트", 블루종: "울 블렌드 블루종", 세무자켓: "스웨이드 트러커 재킷", 맥코트: "발마칸 코트", 야구점퍼: "울 바시티 재킷", 기지바지: "울 블렌드 슬랙스" },
-    rowell: { 반팔: "에센셜 헤비 티", 바람막이: "집업 코치 재킷", 로고맨투맨: "로고 스웻셔츠", 후드티: "헤비웨이트 후디", 그래픽긴팔: "그래픽 롱슬리브 티", 추리닝: "와이드 스웻 팬츠" },
+    rowell: { 반팔: "에센셜 헤비 티", 바람막이: "집업 코치 재킷", 로고맨투맨: "로고 스웻셔츠", 후드티: "헤비웨이트 후디", 그래픽긴팔: "그래픽 롱슬리브 티", 추리닝: "와이드 스웻 팬츠", 반집업: "하프집업 스웻" },
     solbit: { 면바지: "와이드 치노 팬츠", 맨투맨: "에센셜 스웻셔츠", 건빵바지: "와이드 카고 팬츠", 피그먼트후드집업: "피그먼트 후드 집업" },
     moara: { 청자켓: "데님 트러커 재킷", 카펜터: "카펜터 데님 팬츠", 와플: "와플 니트 롱슬리브", 청바지: "와이드 데님 팬츠" },
     tanloc: {},
@@ -308,6 +308,24 @@ export function handle({ round, state, skus, base, tables, inbox, fresh, memory,
   };
   const expo = []; // 이 턴에 새로 읽은 셀럽 착용
 
+  // 공장 메신저 캡처의 납기: 「평소보다 N일 더」는 ERP 공장 납기 + N, 「출고까지 N일」은 N 그대로(22FW·24FW 담당자 기록과 맞춰 확인)
+  const readChat = (doc) => {
+    const factory = factoryOf(doc), out = new Map(), bad = new Set();
+    for (const raw of doc.body.split(/\r?\n/)) {
+      const l = raw.replace(/^.*?\(\d{1,2}:\d{2}\):\s*/, "").trim();
+      let m, days = null, name = null;
+      if ((m = l.match(/^(.+?)\s*(?:평소보다\s*(\d+)\s*일 더|交期比平时多\s*(\d+)\s*天|needs (\d+) more days)/))) { name = m[1]; days = "+" + (m[2] ?? m[3] ?? m[4]); }
+      else if ((m = l.match(/^(.+?)\s*(?:오더 주시면 출고까지\s*(\d+)\s*일|下单到出货要\s*(\d+)\s*天|lead time (\d+) days)/))) { name = m[1]; days = m[2] ?? m[3] ?? m[4]; }
+      if (!name) continue;
+      const sku = skuOfFactoryName(name.trim(), factory);
+      if (!sku) continue;
+      const v = String(days).startsWith("+") ? (sku.factory_leadtime_days ?? NaN) + Number(days.slice(1)) : Number(days);
+      if (!Number.isInteger(v) || v <= 0 || v > 300) continue;
+      if (out.has(sku.sku_id) && out.get(sku.sku_id) !== v) bad.add(sku.sku_id);
+      out.set(sku.sku_id, v);
+    }
+    return [...out].filter(([id]) => !bad.has(id)).map(([sku_id, leadtime_days]) => ({ doc_id: doc.id, type: "leadtime", sku_id, leadtime_days }));
+  };
   const readDoc = (doc) => {
     const subj = doc.subject ?? "";
     if (/PACKING|패킹/i.test(subj)) return readPacking(doc);
@@ -315,6 +333,7 @@ export function handle({ round, state, skus, base, tables, inbox, fresh, memory,
     if (/상담 ?티켓/.test(subj)) return readTicket(doc);
     if (/자금일보/.test(subj)) return readRate(doc, "inspection_crew_day", /검품.*일당|일당.*검품/, /(\d+)\s*조분/);
     if (/입고예정/.test(subj)) return readFulfil(doc);
+    if (/캡처/.test(subj)) return readChat(doc);
     if (/협찬 ?일정|판매 ?급증/.test(subj)) return readExposure(doc);
     if (/지출품의/.test(subj)) return readRate(doc, "reorder_meeting", /리오더 ?회의/, /(\d+)\s*회분/);
     return []; // 카톡·위챗 캡처, 화이트보드, 단순 변심 내역: 넣을 칸이 확실하지 않아 비운다
