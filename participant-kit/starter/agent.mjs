@@ -453,8 +453,8 @@ export function handle({ round, state, skus, base, tables, inbox, fresh, memory,
       if (!s.launched && !s.scheduled) continue;
       const lead = s.factory_leadtime_days ?? 0;
       const arrive = meet == null ? SEASON_DAYS : meet + lead + late(s, meet) + 1;
-      if (arrive >= SEASON_DAYS - 7 && !expoSkus.has(s.sku_id) && s.overrides?.reorder_scale !== 0) {
-        act("reorder_scale", s.sku_id, 0, meet == null ? `남은 정기 회의가 없다(${day}일째). 이 상품만 정기 리오더를 멈춘다.` : `공장 ${lead}일: 다음 정기 회의(${meet}일째)에 걸면 ${arrive}일째에 들어와 시즌 ${SEASON_DAYS}일 안에 팔 날이 1주도 없다.${holNote(s, meet)} 25FW에도 해외 공장 정기 리오더 2,300장이 시즌 뒤에 들어왔다. 이 상품만 정기 리오더를 멈춘다.`);
+      if (arrive >= SEASON_DAYS - 21 && !expoSkus.has(s.sku_id) && s.overrides?.reorder_scale !== 0) {
+        act("reorder_scale", s.sku_id, 0, meet == null ? `남은 정기 회의가 없다(${day}일째). 이 상품만 정기 리오더를 멈춘다.` : `공장 ${lead}일: 다음 정기 회의(${meet}일째)에 걸면 ${arrive}일째에 들어와 시즌 ${SEASON_DAYS}일 안에 팔 날이 3주도 안 된다.${holNote(s, meet)} 25FW에도 해외 공장 정기 리오더 2,300장이 시즌 뒤에 들어왔다. 이 상품만 정기 리오더를 멈춘다.`);
       }
       if ((s.on_hand ?? 0) === 0 && ((s.in_inspection ?? 0) > 0) && !expoSkus.has(s.sku_id) && !s.overrides?.inspect_first) {
         act("inspect_first", s.sku_id, true, `창고 재고 0장인데 검품 대기 ${n0(s.in_inspection)}장: 팔 물건이 검품 줄에 묶여 있어 맨 앞으로 보낸다(전체 검품 대기 ${n0(stuck)}장).`);
