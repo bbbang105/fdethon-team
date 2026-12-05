@@ -150,7 +150,7 @@ export function handle({ round, state, skus, base, tables, inbox, fresh, memory,
     moara: { 청자켓: "데님 트러커 재킷", 카펜터: "카펜터 데님 팬츠", 와플: "와플 니트 롱슬리브", 청바지: "와이드 데님 팬츠" },
     tanloc: {},
   };
-  const NOT_GLOBAL = new Set(["맨투맨"]); // 로고맨투맨·에센셜 스웻셔츠 둘 다 맨투맨이라 공장을 모르면 쓰지 않는다
+  const NOT_GLOBAL = new Set(); // 「맨투맨」은 에센셜 스웻셔츠(21FW 검증으로 확인), 로고 스웻셔츠는 「로고맨투맨」
   const byName = new Map(skus.map((s) => [norm(s.name), s]));
   const bySku = new Map(skus.map((s) => [s.sku_id, s]));
   // 공장을 모를 때 쓰는 이름표: 한 이름이 두 상품을 가리키면(조끼, 건빵바지) 뺀다
