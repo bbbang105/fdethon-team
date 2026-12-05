@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>디자인 박스 — 부품 견본</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  /* 견본 페이지 전용 */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-3); }
+  .swatch { border: var(--border); border-radius: var(--radius); overflow: hidden; }
+  .swatch i { display: block; height: 56px; border-bottom: var(--border); }
+  .swatch div { padding: var(--sp-2) var(--sp-3); }
+  .type-row { display: grid; grid-template-columns: 140px 1fr; gap: var(--sp-4); align-items: baseline; padding: var(--sp-3) 0; border-top: var(--border); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <span class="brand">디자인 박스</span>
+  <span class="label">부품 견본</span>
+</header>
+
+<main class="page stack-lg">
+
+  <section class="stack">
+    <p class="display">문제를 다시 정의하고,<br><span class="accent">근거</span>로 보여 준다.</p>
+    <p class="sub" style="max-width:640px">색 없이 밝기만으로 위계를 만든다. 기본 글자는 밝은 회색, 강조는 순백과 굵기. 순백은 지금 봐야 할 한 가지에만 쓴다.</p>
+  </section>
+
+  <section class="stack">
+    <div class="section-head"><span class="label">색</span><span class="label">tokens.css</span></div>
+    <div class="swatches">
+      <div class="swatch"><i style="background:var(--accent)"></i><div class="small">accent<br><span class="sub">강조: 순백</span></div></div>
+      <div class="swatch"><i style="background:var(--text)"></i><div class="small">text<br><span class="sub">본문, 제목</span></div></div>
+      <div class="swatch"><i style="background:var(--text-sub)"></i><div class="small">text-sub<br><span class="sub">보조 설명</span></div></div>
+      <div class="swatch"><i style="background:var(--text-mute)"></i><div class="small">text-mute<br><span class="sub">라벨</span></div></div>
+      <div class="swatch"><i style="background:var(--surface-3)"></i><div class="small">surface-3<br><span class="sub">일반 버튼</span></div></div>
+      <div class="swatch"><i style="background:var(--surface-2)"></i><div class="small">surface-2<br><span class="sub">표 머리, 입력</span></div></div>
+      <div class="swatch"><i style="background:var(--surface)"></i><div class="small">surface<br><span class="sub">카드</span></div></div>
+      <div class="swatch"><i style="background:var(--bg)"></i><div class="small">bg<br><span class="sub">페이지 바탕</span></div></div>
+      <div class="swatch"><i style="background:var(--ok)"></i><div class="small">ok<br><span class="sub">정상</span></div></div>
+      <div class="swatch"><i style="background:var(--warn)"></i><div class="small">warn<br><span class="sub">주의</span></div></div>
+      <div class="swatch"><i style="background:var(--danger)"></i><div class="small">danger<br><span class="sub">위험</span></div></div>
+    </div>
+  </section>
+
+  <section class="stack">
+    <div class="section-head"><span class="label">글자</span><span class="label">Pretendard</span></div>
+    <div>
+      <div class="type-row"><span class="label">표지 56</span><span class="display">재고는 문제가 아니었다</span></div>
+      <div class="type-row"><span class="label">화면 제목 36</span><h1>재고 현황</h1></div>
+      <div class="type-row"><span class="label">섹션 제목 24</span><h2>채널별 판매율</h2></div>
+      <div class="type-row"><span class="label">카드 제목 18</span><h3>이번 주 처리 대상</h3></div>
+      <div class="type-row"><span class="label">본문 15</span><p>본문은 짧은 평서문으로 쓴다. 한 문단은 두세 문장을 넘기지 않는다.</p></div>
+      <div class="type-row"><span class="label">작은 글자 13</span><p class="small sub">표와 보조 설명에 쓰는 크기.</p></div>
+      <div class="type-row"><span class="label">숫자</span><span class="num" style="font-size:var(--fs-h2)">1,284개 · 72.4% · 3,820만원</span></div>
+    </div>
+  </section>
+
+  <section class="stack">
+    <div class="section-head"><span class="label">버튼 · 입력</span></div>
+    <div class="row">
+      <button class="btn btn-accent">분석 실행</button>
+      <button class="btn">결과 내보내기</button>
+      <button class="btn btn-ghost">조건 초기화</button>
+      <button class="btn" disabled>비활성</button>
+    </div>
+    <div class="grid-3">
+      <label class="field"><span class="label">검색</span><input class="input" placeholder="상품명 또는 품목코드"></label>
+      <label class="field"><span class="label">채널</span>
+        <select class="select"><option>전체 채널</option><option>온라인</option><option>오프라인</option></select></label>
+      <label class="field"><span class="label">시즌</span>
+        <select class="select"><option>26 FW</option><option>26 SS</option></select></label>
+    </div>
+  </section>
+
+  <section class="stack">
+    <div class="section-head"><span class="label">숫자 타일 · 카드 · 알림</span></div>
+    <div class="grid-3">
+      <div class="stat"><span class="label">판매율</span><span class="stat-value accent">72.4%</span><span class="stat-delta up">지난주보다 4.1%p 상승</span></div>
+      <div class="stat"><span class="label">품절 품목</span><span class="stat-value">38개</span><span class="stat-delta down">지난주보다 12개 증가</span></div>
+      <div class="stat"><span class="label">오늘 자동 처리</span><span class="stat-value">214건</span><span class="small sub">확인 필요 6건</span></div>
+    </div>
+    <div class="grid-2">
+      <div class="card stack">
+        <h3>카드 제목</h3>
+        <p class="sub small">내용 묶음에 쓴다. 카드 안에 카드를 넣지 않는다.</p>
+        <div class="bar"><span style="width:72%"></span></div>
+      </div>
+      <div class="stack">
+        <div class="alert"><div><strong>판단 근거</strong><br><span class="sub">품절 38개 중 31개는 다른 매장에 재고가 있습니다.</span></div></div>
+        <div class="alert alert-warn"><div><strong>주의</strong><br><span class="sub">3개 품목은 데이터가 부족해 추정값을 썼습니다.</span></div></div>
+        <div class="alert alert-danger"><div><strong>오류</strong><br><span class="sub">파일을 읽지 못했습니다. 열 이름을 확인해 주세요.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stack">
+    <div class="section-head"><span class="label">탭 · 표 · 배지</span></div>
+    <div class="tabs">
+      <button class="tab is-active">처리 대상 4</button>
+      <button class="tab">처리 완료 0</button>
+      <button class="tab">보류 0</button>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>상품</th><th>채널</th><th class="right">재고</th><th class="right">판매율</th><th>상태</th><th>제안</th></tr></thead>
+        <tbody>
+          <tr><td>울 블렌드 코트 <span class="sub num">ST-1042</span></td><td>온라인</td><td class="right num">12벌</td><td class="right num">91.0%</td><td><span class="badge badge-danger">품절 임박</span></td><td>매장 재고 40벌 이동</td></tr>
+          <tr><td>코튼 셔츠 <span class="sub num">ST-2210</span></td><td>오프라인</td><td class="right num">640벌</td><td class="right num">31.5%</td><td><span class="badge badge-warn">재고 과잉</span></td><td>온라인 기획전 편성</td></tr>
+          <tr><td>데님 팬츠 <span class="sub num">ST-3307</span></td><td>온라인</td><td class="right num">184벌</td><td class="right num">68.2%</td><td><span class="badge badge-ok">정상</span></td><td class="sub">조치 없음</td></tr>
+          <tr><td>니트 가디건 <span class="sub num">ST-4115</span></td><td>전체</td><td class="right num">96벌</td><td class="right num">74.9%</td><td><span class="badge">확인 필요</span></td><td>담당자 확인 대기</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="stack">
+    <div class="section-head"><span class="label">진행 단계 · 빈 상태 · 처리 중</span></div>
+    <div class="steps">
+      <div class="step is-done"><span class="label">완료</span><span class="small">판매·재고 파일 읽기</span></div>
+      <div class="step is-done"><span class="label">완료</span><span class="small">문제 품목 찾기</span></div>
+      <div class="step is-active"><span class="label accent">진행 중</span><span class="small">조치안 만들기</span></div>
+      <div class="step"><span class="label">대기</span><span class="small sub">담당자 승인 후 실행</span></div>
+    </div>
+    <div class="grid-2">
+      <div class="empty"><h3>조건에 맞는 항목이 없습니다</h3><p class="small">기간이나 채널을 바꿔 보세요.</p></div>
+      <div class="card stack"><span class="label">처리 중</span><div class="skeleton" style="width:60%"></div><div class="skeleton"></div><div class="skeleton" style="width:80%"></div></div>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>

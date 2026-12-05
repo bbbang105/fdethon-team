@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>발표 틀 — 9분 피칭 (5개 목차)</title>
+<link rel="stylesheet" href="../design-box/tokens.css">
+<link rel="stylesheet" href="../design-box/components.css">
+<style>
+  /* 발표 전용. 색과 글꼴은 tokens.css를 그대로 쓴다.
+     조작: ← → 또는 스페이스로 이동, F로 전체 화면. 인쇄(Ctrl/Cmd+P)하면 PDF로 저장된다.
+     채우는 법: 대괄호 [ ] 안의 글자만 바꾼다. 한 장에 .accent는 한 곳만 둔다. */
+  html, body { height: 100%; overflow: hidden; }
+  .deck { height: 100vh; overflow-y: auto; scroll-snap-type: y mandatory; }
+  .slide {
+    height: 100vh; scroll-snap-align: start;
+    display: grid; grid-template-rows: auto 1fr auto;
+    padding: 6vh 6vw; gap: 4vh;
+    font-size: clamp(15px, 1.5vw, 24px);
+  }
+  .slide-head, .slide-foot { display: flex; justify-content: space-between; align-items: baseline; }
+  .slide-head { border-top: 1px solid var(--line-strong); padding-top: 1.5vh; }
+  .slide-body { display: flex; flex-direction: column; justify-content: center; gap: 4vh; min-height: 0; }
+  .slide .label { font-size: clamp(12px, 1vw, 16px); }
+  .slide h1 { font-size: clamp(30px, 3.6vw, 60px); max-width: 22em; }
+  .slide .display { font-size: clamp(40px, 5.6vw, 96px); }
+  .slide .lead { font-size: clamp(17px, 1.8vw, 30px); color: var(--text-sub); max-width: 34em; }
+  .slide .stat-value { font-size: clamp(34px, 4.2vw, 72px); }
+  .slide .small, .slide .table { font-size: clamp(13px, 1.15vw, 19px); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; align-items: start; }
+  .cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; }
+  .points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .points li { padding: 1.6vh 0; border-top: var(--border); display: grid; grid-template-columns: 9em 1fr; gap: 2vw; }
+  .points li > span:first-child { color: var(--text-mute); }
+  .shot { border: var(--border); background: var(--surface); aspect-ratio: 16 / 9; display: grid; place-items: center; color: var(--text-mute); overflow: hidden; }
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .strike { color: var(--text-mute); text-decoration: line-through; text-decoration-thickness: 2px; }
+  @media print {
+    @page { size: 1600px 900px; margin: 0; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; overflow: visible; }
+    .slide { height: 900px; width: 1600px; page-break-after: always; font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- 1. 표지 (30초) -->
+  <section class="slide">
+    <div class="slide-head"><span class="label">[고객사 이름] × [팀 이름]</span><span class="label">FDE톤 #1</span></div>
+    <div class="slide-body">
+      <p class="display accent">[재정의한 문제를<br>한 문장으로]</p>
+      <p class="lead">[그래서 무엇을 만들었는지 한 줄]</p>
+    </div>
+    <div class="slide-foot"><span class="label">[이름 · 역할] / [이름 · 역할]</span><span class="label">2026.12.05</span></div>
+  </section>
+
+  <!-- 2. 문제 정의 (1분)
+       말할 것: 고객이 의뢰한 문제와, 인터뷰·데이터로 다시 본 진짜 문제의 차이. -->
+  <section class="slide">
+    <div class="slide-head"><span class="label">1 · 문제 정의</span><span class="label">[팀 이름]</span></div>
+    <div class="slide-body">
+      <div class="cols">
+        <div class="stack">
+          <span class="label">고객이 말한 문제</span>
+          <h1 class="strike">[의뢰서에 적힌 문제]</h1>
+        </div>
+        <div class="stack">
+          <span class="label">우리가 정의한 문제</span>
+          <h1 class="accent">[인터뷰와 데이터로 다시 본 문제]</h1>
+        </div>
+      </div>
+      <p class="lead">[그렇게 판단한 이유 한 문장]</p>
+    </div>
+    <div class="slide-foot"><span></span><span class="label num">2 / 8</span></div>
+  </section>
+
+  <!-- 3. 문제 정의의 근거 (1분)
+       말할 것: 위 정의를 받치는 수치 둘과 담당자 발언 하나. 가장 센 수치 하나만 .accent. -->
+  <section class="slide">
+    <div class="slide-head"><span class="label">1 · 문제 정의 — 근거</span><span class="label">[팀 이름]</span></div>
+    <div class="slide-body">
+      <h1>[근거가 말하는 한 문장]</h1>
+      <div class="cols-3">
+        <div class="stat"><span class="label">[지표 이름]</span><span class="stat-value accent">[수치+단위]</span><span class="small sub">[데이터 출처]</span></div>
+        <div class="stat"><span class="label">[지표 이름]</span><span class="stat-value">[수치+단위]</span><span class="small sub">[데이터 출처]</span></div>
+        <div class="stat"><span class="label">담당자 인터뷰</span><span class="small">"[담당자 발언 요지]"</span><span class="small sub">[담당자 역할]</span></div>
+      </div>
+    </div>
+    <div class="slide-foot"><span></span><span class="label num">3 / 8</span></div>
+  </section>
+
+  <!-- 4. 해결책: MVP (2분 30초, 시연 포함)
+       말할 것: 고객 요구를 지금 바로 해결하는 최소 제품. 여기서 실제 화면으로 넘어가 시연한다.
+       캡처를 넣을 때: <div class="shot"><img src="파일이름.png" alt="화면 설명"></div> -->
+  <section class="slide">
+    <div class="slide-head"><span class="label">2 · 해결책</span><span class="label">[팀 이름]</span></div>
+    <div class="slide-body">
+      <div class="cols">
+        <div class="stack-lg">
+          <h1>[MVP가 하는 일 한 문장]</h1>
+          <div class="steps">
+            <div class="step is-done"><span class="label">1 입력</span><span class="small">[입력]</span></div>
+            <div class="step is-done"><span class="label">2 처리</span><span class="small">[처리]</span></div>
+            <div class="step is-active"><span class="label accent">3 결과</span><span class="small">[결과]</span></div>
+          </div>
+          <p class="small sub">[여기서 실제 화면으로 전환해 시연한다]</p>
+        </div>
+        <div class="shot">[프로토타입 화면 캡처]</div>
+      </div>
+    </div>
+    <div class="slide-foot"><span></span><span class="label num">4 / 8</span></div>
+  </section>
+
+  <!-- 5. 해결책: 요구사항 대응 (1분)
+       말할 것: 고객 요구 하나하나를 MVP가 어떻게 받는지. 오늘 안 되는 것은 숨기지 않고 다음 장으로 넘긴다.
+       가장 중요한 요구사항 한 줄만 .accent. -->
+  <section class="slide">
+    <div class="slide-head"><span class="label">2 · 해결책 — 요구사항 대응</span><span class="label">[팀 이름]</span></div>
+    <div class="slide-body">
+      <h1>[고객 요구 N개 중 N개를 오늘 해결한다]</h1>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>고객 요구사항</th><th>MVP가 해결하는 방식</th><th>상태</th><th>이유</th></tr></thead>
+          <tbody>
+            <tr><td class="accent">[가장 중요한 요구사항]</td><td>[해결 방식]</td><td><span class="badge badge-ok">오늘 해결</span></td><td class="sub">[이유]</td></tr>
+            <tr><td>[요구사항]</td><td>[해결 방식]</td><td><span class="badge badge-ok">오늘 해결</span></td><td class="sub">[이유]</td></tr>
+            <tr><td>[요구사항]</td><td>[화면만 보여 주는 범위]</td><td><span class="badge badge-warn">화면만</span></td><td class="sub">[이유]</td></tr>
+            <tr><td>[요구사항]</td><td>[다음 반복에서 다룰 방식]</td><td><span class="badge">다음 반복</span></td><td class="sub">[이유]</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="slide-foot"><span></span><span class="label num">5 / 8</span></div>
+  </section>
+
+  <!-- 6. 현장 적용과 반복 개선 (1분)
+       말할 것: MVP를 현장에 넣은 뒤 무엇을 재고, 그 결과로 무엇을 고쳐 나갈지.
+       단계 수는 3~4개. 지금 서 있는 단계에만 is-active와 .accent. -->
+  <section class="slide">
+    <div class="slide-head"><span class="label">3 · 현장 적용과 반복 개선</span><span class="label">[팀 이름]</span></div>
+    <div class="slide-body">
+      <h1>[현장에 넣고 N주 동안 이렇게 고쳐 나간다]</h1>
+      <div class="steps">
+        <div class="step is-done"><span class="label">오늘 · MVP</span><span class="small">[오늘 만든 것]</span><span class="small sub">[확인된 것]</span></div>
+        <div class="step is-active"><span class="label accent">[기간] · 현장 적용</span><span class="small">[누가 어디에 쓰는지]</span><span class="small sub">[재는 지표+단위]</span></div>
+        <div class="step"><span class="label">[기간] · 수정</span><span class="small">[피드백으로 고칠 것]</span><span class="small sub">[재는 지표+단위]</span></div>
+        <div class="step"><span class="label">[기간] · 최적화</span><span class="small">[속도·정확도·비용 중 줄일 것]</span><span class="small sub">[목표 수치+단위]</span></div>
+      </div>
+      <p class="lead">[다음 반복으로 넘어가는 기준 한 문장]</p>
+    </div>
+    <div class="slide-foot"><span></span><span class="label num">6 / 8</span></div>
+  </section>
+
+  <!-- 7. 인수인계 (1분)
+       말할 것: 프로젝트가 끝나면 무엇을 넘기고, 누가 맡고, 무엇을 합의해야 하는지.
+       고객의 결정이 필요한 한 줄만 .accent. -->
+  <section class="slide">
+    <div class="slide-head"><span class="label">4 · 인수인계</span><span class="label">[팀 이름]</span></div>
+    <div class="slide-body">
+      <h1>[종료 후에도 고객이 직접 운영할 수 있다]</h1>
+      <ul class="points">
+        <li><span>넘겨주는 것</span><span>[실행 방법, 문서, 저장소, 계정]</span></li>
+        <li><span>고객이 맡는 것</span><span>[운영 담당자와 역할, 필요한 교육]</span></li>
+        <li><span>합의를 제안하는 것</span><span class="accent">[종료 기준, 지원 기간, 수정 요청 방법]</span></li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span></span><span class="label num">7 / 8</span></div>
+  </section>
+
+  <!-- 8. 일반화 (1분)
+       말할 것: 이 프로젝트의 핵심 원리가 무엇이고, 비슷한 사례·다른 도메인에 어떻게 옮겨 쓰는지.
+       원리 문장 하나만 .accent. -->
+  <section class="slide">
+    <div class="slide-head"><span class="label">5 · 일반화</span><span class="label">[팀 이름]</span></div>
+    <div class="slide-body">
+      <div class="stack">
+        <span class="label">이 프로젝트의 핵심 원리</span>
+        <h1 class="accent">[핵심 원리 한 문장]</h1>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>적용 대상</th><th>같은 문제 구조</th><th>그대로 쓰는 것</th><th>바꿔야 하는 것</th></tr></thead>
+          <tbody>
+            <tr><td>[이번 고객]</td><td>[문제 구조]</td><td class="sub">[오늘 만든 것]</td><td class="sub">해당 없음</td></tr>
+            <tr><td>[유사 사례]</td><td>[문제 구조]</td><td class="sub">[재사용 부분]</td><td class="sub">[데이터, 규칙, 화면]</td></tr>
+            <tr><td>[다른 도메인]</td><td>[문제 구조]</td><td class="sub">[재사용 부분]</td><td class="sub">[데이터, 규칙, 화면]</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="slide-foot"><span></span><span class="label num">8 / 8</span></div>
+  </section>
+
+</div>
+<script>
+  // 키보드 이동과 전체 화면
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const current = () => Math.round(deck.scrollTop / window.innerHeight);
+  const go = (i) => slides[Math.max(0, Math.min(slides.length - 1, i))].scrollIntoView();
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(current() + 1); }
+    if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(current() - 1); }
+    if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  });
+</script>
+</body>
+</html>
