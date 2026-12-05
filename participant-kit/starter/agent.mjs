@@ -368,6 +368,9 @@ export function handle({ round, state, skus, base, tables, inbox, fresh, memory,
       else if (state.lever_from?.inspectors === "tool") levers.inspectors = null;
     }
 
+    // 검품 순서(이도겸 파트장과 약속: 광고 중인 상품 먼저). 비용 없음
+    if (state.levers && "inspection_priority" in state.levers && state.levers.inspection_priority !== "ad_top") levers.inspection_priority = "ad_top";
+
     // 2) 리오더 전에 통장 잔고부터 본다(석영모 팀장과 약속). 한 턴의 지금 리오더 발주액은 잔고의 15%까지
     const cashRows = tables?.cash_daily ?? [];
     const balance = Number(cashRows.length ? cashRows[cashRows.length - 1].balance : NaN);
