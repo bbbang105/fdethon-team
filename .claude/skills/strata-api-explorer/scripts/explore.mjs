@@ -468,7 +468,7 @@ td.has-v{cursor:help;text-decoration:underline dotted var(--text-mute);text-unde
 <header class="topbar"><span class="brand">STRATA 시스템 지도</span><span class="label num">${esc(meta.when)} · 호출 ${meta.calls}번 · 읽기 전용</span></header>
 <main class="page stack-lg">
 <section class="stack"><h1>기능 ${apiCount}개 중 ${okEnts.filter((e) => e.ep.method !== "FILE").length}개에서 데이터가 나왔고, 이상 신호가 ${flags.length}개 있다</h1>
-<p class="sub">이 파일은 팀 노트북 밖으로 내보내지 않는다. 노션·디스코드·저장소에 올리지 않는다.</p></section>
+<p class="sub">이 파일은 git 저장소와 다른 팀에 내보내지 않는다. 팀 노션·팀 디스코드에는 올려도 된다.</p></section>
 <div class="grid-3">
 <div class="stat"><span class="label">받은 데이터</span><span class="stat-value num">${fmt(okEnts.reduce((a, e) => a + e.count, 0))}건</span><span class="small sub">기능 ${okEnts.length}개에서</span></div>
 <div class="stat"><span class="label">찾은 데이터 연결</span><span class="stat-value num">${relations.length}개</span><span class="small sub">${g.hub ? `중심 데이터: ${esc(shortId(g.hub.id))}` : "중심 데이터 없음"}</span></div>
