@@ -303,7 +303,7 @@ export function handle({ round, state, skus, base, tables, inbox, fresh, memory,
     const date = plan ? dateIn(f("노출일")) : dateIn((doc.body.match(/((?:20\d{2}\s*[.\-/년]\s*)?\d{1,2}\s*(?:[.\-/]|월\s*)\s*\d{1,2}\s*일?)\s*부터/) ?? [])[1] ?? "");
     const kind = cls(KIND, plan ? f("노출처") : f("유입 검색어") || doc.body);
     if (!sku || !date) throw new Error("협찬·급증 서류의 상품·날짜 불확실");
-    expo.push({ sku_id: sku.sku_id, date: iso(date), kind: kind && kind !== "?" ? kind : null, doc: doc.id, plan, note: (plan ? f("비고") : f("유입 검색어")).slice(0, 60) });
+    expo.push({ sku_id: sku.sku_id, date: iso(date), kind: kind && kind !== "?" ? kind : null, doc: doc.id, plan, grade: f("등급"), note: (plan ? f("비고") : f("유입 검색어")).slice(0, 60) });
     return kind && kind !== "?" ? [{ doc_id: doc.id, type: "exposure", sku_id: sku.sku_id, date: iso(date), kind }] : [];
   };
   const expo = []; // 이 턴에 새로 읽은 셀럽 착용
@@ -328,7 +328,7 @@ export function handle({ round, state, skus, base, tables, inbox, fresh, memory,
 
   // ── 조치 ──
   try {
-    const OK = ["reorder_now", "inspect_first", "reorder_scale"]; // 승인받은 것만. 예약 배송은 취소 비용(21일 안에 미입고 시 장당 2만 원) 때문에 걸지 않는다
+    const OK = ["reorder_now", "inspect_first", "reorder_scale", "ad_budget"]; // 승인받은 것만. 예약 배송은 취소 비용(21일 안에 미입고 시 장당 2만 원) 때문에 걸지 않는다
     const can = (t) => (state.actions ?? []).includes(t) && OK.includes(t);
     const act = (type, sku_id, value, reason) => { if (can(type)) actions.push({ type, sku_id, value, reason: reason.slice(0, 300) }); };
     const day = round.day ?? 0;
@@ -367,6 +367,10 @@ export function handle({ round, state, skus, base, tables, inbox, fresh, memory,
     const done = new Set();
     const reorder = (s, qty, why) => {
       if (!can("reorder_now") || !s.scheduled || s.recalled || done.has(s.sku_id)) return false;
+      // 상한: 이번 시즌 첫날 기준 평소 하루 판매의 60일치(급증 배수를 그대로 믿지 않는다. 셀럽 대응 잔여는 평가손 40%. 26FW 비니는 사흘째 정상으로 돌아왔다)
+      const b = (base ?? []).find((x) => x.sku_id === s.sku_id);
+      const cap = b && b.sold_7d > 0 ? Math.max(s.moq ?? 1, Math.round((b.sold_7d / 7) * 60)) : 30000;
+      if (qty > cap) { why += ` 상한(평소 하루 ${n0(b.sold_7d / 7)}장×60일=${n0(cap)}장)으로 줄인다.`; qty = cap; }
       qty = Math.min(30000, Math.max(Math.round(qty), s.moq ?? 1));
       const cost = qty * (s.unit_cost ?? 0);
       if (cost > budget) return false; // 잔고 한도를 넘으면 걸지 않는다
@@ -376,15 +380,21 @@ export function handle({ round, state, skus, base, tables, inbox, fresh, memory,
     };
 
     // 3) 셀럽 착용(협찬 공문·판매 급증 알림): 노출 전에 들어올 수 있으면 지금 리오더, 그 상품은 검품 우선
-    const SPARE = 21; // 여유 날: 노출 뒤 더 팔릴 양을 평소 3주치로 본다(25FW 로고 스웻셔츠는 무대 착용 뒤 품절됐고 13일 뒤에야 리오더했다)
+    const SPARE_BASE = 21, SPARE_S = 45; // 여유 날(S급이고 잘 보이는 노출은 45일치. 25FW 숏 다운 무대 착용은 평소 7장 → 105장, 미충족 880장)
+    // 여유 날: 노출 뒤 더 팔릴 양을 평소 3주치로 본다(25FW 로고 스웻셔츠는 무대 착용 뒤 품절됐고 13일 뒤에야 리오더했다)
     for (const e of expo) {
       const s = bySku.get(e.sku_id); if (!s) continue;
       const d = daily(s), lead = s.factory_leadtime_days ?? 0;
       const toExpo = Math.round((new Date(`${e.date}T00:00:00Z`) - today) / DAY);
       const arrive = day + lead + late(s, day) + IN_DAYS;
-      const label = e.plan ? `협찬 공문 ${e.doc}: ${md(e.date)} ${e.kind ?? "노출"}` : `판매 급증 알림 ${e.doc}: ${md(e.date)}부터 ${e.note || "유입 급증"}`;
+      const label = e.plan ? `협찬 공문 ${e.doc}: ${md(e.date)} ${e.kind ?? "노출"}` : `판매 급증 알림 ${e.doc}: ${md(e.date)}부터 유입 급증`; // 협찬 상대 이름은 적지 않는다(본부장 조건)
       if ((s.in_inspection ?? 0) > 0) act("inspect_first", s.sku_id, true, `${label}. 이 상품 물량을 검품 줄 맨 앞으로 보내 노출 수요에 맞춘다(검품 대기 ${n0(s.in_inspection ?? 0)}장, 들어올 발주 ${n0(avail(s) - (s.on_hand ?? 0) - (s.in_inspection ?? 0))}장).`);
       if (arrive > SEASON_DAYS - 14) continue; // 시즌 끝 2주 전까지 못 들어오면 걸지 않는다(춘절에 걸리는 해외 공장 포함)
+      // 공문의 비고(상품이 어떻게 보이는지)를 읽는다. 24FW 로고 자카드 니트는 미리 2,600장 깔았다가 "무대 조명에 로고 안 보임"으로 964장 남았다(MD 판매 회고)
+      const hidden = /안 ?보|가려|가림|잠깐|일부만|미정|불확실|안쪽|이너로/.test(e.note ?? "");
+      const shown = /내내|보이는|전면|단독|클로즈업|메인/.test(e.note ?? "");
+      if (e.plan && hidden) continue; // 안 보이면 안 팔린다: 미리 걸지 않고 판매 급증 알림이 오면 그때 본다
+      const SPARE = e.plan && shown && /S/i.test(e.grade ?? "") ? SPARE_S : SPARE_BASE;
       if (e.plan && toExpo > 0) {
         const left = avail(s, e.date) - d * toExpo;
         const size = d * (lead + SPARE) - left;
@@ -400,6 +410,15 @@ export function handle({ round, state, skus, base, tables, inbox, fresh, memory,
     const expoSkus = new Set(mem.exposures.map((e) => e.sku_id));
 
     // 4) 상품마다: 정기 리오더가 시즌 안에 못 들어오면 멈추고, 재고가 0인데 물량이 대기 중이면 검품 우선
+    // 5) 품절 상품 광고(윤서진·석영모와 약속 ⑥): 팔 물건이 없고 다음 턴 전에 들어올 것도 없는 상품만 상품 일 광고비를 0으로. 재고가 돌아오면 회사 정책대로 되돌린다
+    const nextIso = iso(new Date(startDate.getTime() + (round.next_day ?? SEASON_DAYS) * DAY));
+    for (const s of skus) {
+      if (!s.launched) continue;
+      const empty = (s.on_hand ?? 0) === 0 && (s.in_inspection ?? 0) === 0;
+      const coming = (s.on_order ?? []).some((o) => o.ship_date <= nextIso);
+      if (empty && !coming && (s.ad_daily ?? 0) > 0 && s.overrides?.ad_budget !== 0) act("ad_budget", s.sku_id, 0, `창고 재고 0장·검품 대기 0장이고 다음 턴(${md(nextIso)}) 전에 들어올 발주도 없다. 팔 수 없는 날의 광고비 하루 ${n0(s.ad_daily)}원을 멈춘다(26FW 1턴 품절일 광고비 2,290만 원). 재고가 들어오면 되돌린다.`);
+      else if (s.overrides?.ad_budget === 0 && (!empty || coming)) act("ad_budget", s.sku_id, null, `재고가 돌아와(창고 ${n0(s.on_hand ?? 0)}장, 검품 대기 ${n0(s.in_inspection ?? 0)}장) 광고비를 회사 정책대로 되돌린다.`);
+    }
     // 정기 회의는 4주마다(25FW 리오더 입고일로 거꾸로 세면 12·40·68·96일째). 이 턴 뒤 첫 회의에 걸었을 때 들어오는 날을 본다
     const meet = [12, 40, 68, 96].find((m) => m >= day);
     for (const s of skus) {
