@@ -143,7 +143,7 @@ export function handle({ round, state, skus, base, tables, inbox, fresh, memory,
   const FACTORY = [["ningbo", /성화|盛华/], ["qingdao", /운석|云石/], ["suzhou", /금운|锦云/], ["rowell", /로웰/], ["solbit", /솔빛/], ["moara", /모아라/], ["tanloc", /탄록|Tan Loc/i]];
   const ALIAS = {
     ningbo: { 로고니트: "로고 인타르시아 니트", 면니트: "에센셜 코튼 니트", 눈꽃니트: "노르딕 자카드 니트", 조끼: "케이블 니트 베스트", 울비니: "울 블렌드 비니", 숄칼라: "숄칼라 니트 풀오버", 카라니트: "니트 폴로", 니트후드: "니트 후드 집업", 반집업: "하프집업 니트", "램스울 라운드": "램스울 크루넥 니트", 집업가디건: "풀집업 니트 카디건", 꽈배기니트: "오버핏 케이블 니트", 목도리: "케이블 머플러", 모헤어: "모헤어 터치 니트" },
-    qingdao: { 숏패딩: "웰론 숏 패딩", 항공점퍼: "MA-1 점퍼", 후리스: "플리스 집업 재킷", 워크자켓: "워크 초어 재킷", 건빵바지: "나일론 투턱 카고 팬츠", 야구모자: "로고 볼캡", 뽀글이: "하이넥 보아 플리스", 조끼: "경량 다운 베스트" },
+    qingdao: { 숏패딩: "웰론 숏 패딩", 항공점퍼: "MA-1 점퍼", 후리스: "플리스 집업 재킷", 워크자켓: "워크 초어 재킷", 건빵바지: "나일론 투턱 카고 팬츠", 골덴바지: "코듀로이 와이드 팬츠", 야구모자: "로고 볼캡", 뽀글이: "하이넥 보아 플리스", 조끼: "경량 다운 베스트" },
     suzhou: { 싱글코트: "오버핏 싱글 코트", 블루종: "울 블렌드 블루종", 세무자켓: "스웨이드 트러커 재킷", 맥코트: "발마칸 코트", 야구점퍼: "울 바시티 재킷", 기지바지: "울 블렌드 슬랙스" },
     rowell: { 반팔: "에센셜 헤비 티", 바람막이: "집업 코치 재킷", 로고맨투맨: "로고 스웻셔츠", 후드티: "헤비웨이트 후디", 그래픽긴팔: "그래픽 롱슬리브 티", 추리닝: "와이드 스웻 팬츠" },
     solbit: { 면바지: "와이드 치노 팬츠", 맨투맨: "에센셜 스웻셔츠", 건빵바지: "와이드 카고 팬츠", 피그먼트후드집업: "피그먼트 후드 집업" },
@@ -270,7 +270,43 @@ export function handle({ round, state, skus, base, tables, inbox, fresh, memory,
     return [{ doc_id: doc.id, type: "rate", item, value: uniq[0] }];
   };
 
+  // 상품별 색 구성(25FW 패킹리스트에서 모은 것). 상품 이름이 없는 풀필먼트 입고예정 서류의 품번을 맞출 때만 쓴다
+  const COLORS = {"에센셜 헤비 티":"멜란지 그레이,블랙,아이보리","집업 코치 재킷":"블랙,카키","로고 인타르시아 니트":"블랙,크림","에센셜 코튼 니트":"네이비,블랙,아이보리,올리브","숏 푸퍼 다운 재킷":"블랙,올리브,크림","노르딕 자카드 니트":"네이비,멜란지 그레이","오버핏 싱글 코트":"브라운,블랙,차콜","로고 스웻셔츠":"네이비,멜란지 그레이,버건디","웰론 숏 패딩":"블랙,아이보리","케이블 니트 베스트":"오트밀,차콜","울 블렌드 비니":"멜란지 그레이,버건디,블랙,오트밀","울 블렌드 블루종":"버건디,블랙,차콜","MA-1 점퍼":"블랙,올리브","플리스 집업 재킷":"네이비,세이지","스웨이드 트러커 재킷":"브라운,블랙","와이드 치노 팬츠":"블랙,올리브,카키","숄칼라 니트 풀오버":"브라운,차콜","에센셜 스웻셔츠":"멜란지 그레이,블랙,아이보리","구스 롱 다운":"블랙,차콜","와이드 카고 팬츠":"블랙,차콜,카키","발마칸 코트":"블랙,차콜","데님 트러커 재킷":"블랙,스카이블루","니트 폴로":"네이비,브라운","니트 후드 집업":"멜란지 그레이,차콜","하프집업 니트":"멜란지 그레이,브라운,크림","나일론 투턱 카고 팬츠":"블랙,올리브","카펜터 데님 팬츠":"블랙,스카이블루","램스울 크루넥 니트":"네이비,블랙,오트밀","후드 다운 파카":"블랙,차콜,카키","피그먼트 후드 집업":"브라운,차콜","풀집업 니트 카디건":"블랙,차콜","울 바시티 재킷":"네이비,블랙","오버핏 케이블 니트":"멜란지 그레이,버건디,아이보리,차콜","헤비웨이트 후디":"네이비,멜란지 그레이,블랙,오트밀","울 블렌드 슬랙스":"블랙,차콜","그래픽 롱슬리브 티":"블랙,아이보리","하이넥 보아 플리스":"브라운,블랙,크림","경량 다운 베스트":"네이비,블랙,차콜","케이블 머플러":"멜란지 그레이,버건디,오트밀","와이드 스웻 팬츠":"멜란지 그레이,블랙,오트밀","와플 니트 롱슬리브":"멜란지 그레이,블랙,아이보리","모헤어 터치 니트":"멜란지 그레이,블랙,크림","코듀로이 와이드 팬츠":"브라운,차콜"};
+  // 풀필먼트(핏풀) 입고예정 확정: 수량은 줄의 합, 날짜는 입고예정일. 상품 이름이 없으면 색 구성과 들어올 발주 수량이 함께 맞는 상품이 하나일 때만 넣는다
+  const readFulfil = (doc) => {
+    const lines = doc.body.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    let qty = 0, n = 0; const dates = new Set(), nameSet = new Set(), colors = new Set();
+    for (const l of lines) {
+      let m;
+      if ((m = l.match(/^입고예정일\s*[:：]\s*(.+)$/))) { const d = dateIn(m[1]); if (d) dates.add(iso(d)); continue; }
+      if ((m = l.match(/^\d+,\[STRATA\]\s*([^,]+),([^,/]+)\/[^,]*,(\d+)$/))) { nameSet.add(m[1].trim()); colors.add(m[2].trim()); qty += Number(m[3]); n++; continue; }
+      if ((m = l.match(/^(20\d{2}[/.\-]\d{1,2}[/.\-]\d{1,2}),[^,]*,\d+,([^,/]+)\/[^,]*,(\d+)$/))) { const d = dateIn(m[1]); if (d) dates.add(iso(d)); colors.add(m[2].trim()); qty += Number(m[3]); n++; continue; }
+    }
+    if (!n || dates.size !== 1 || nameSet.size > 1) throw new Error("입고예정 서류의 줄·날짜·상품 불확실");
+    let sku = null;
+    if (nameSet.size === 1) sku = byName.get(norm([...nameSet][0])) ?? null;
+    else {
+      const key = [...colors].sort().join(",");
+      const cand = skus.filter((s) => (COLORS[s.name] ?? key) === key && (s.on_order ?? []).some((o) => Math.abs(o.qty - qty) <= o.qty * 0.2));
+      if (cand.length === 1) sku = cand[0];
+    }
+    if (!sku) throw new Error("입고예정 서류의 품번 모름");
+    return [{ doc_id: doc.id, type: "inbound", sku_id: sku.sku_id, qty, date: [...dates][0] }];
+  };
+
   const KIND = [["airport", /공항/], ["stage", /무대|공연|콘서트/], ["broadcast", /방송|예능/], ["pictorial", /화보/], ["drama", /드라마/]];
+  // 협찬 일정 공유(마케팅·PR): 협찬 상품, 노출일, 노출처 / 판매 급증 알림(온라인 운영): 상품, 급증 시작일, 유입 검색어
+  const readExposure = (doc) => {
+    const f = (k) => (doc.body.match(new RegExp(`${k}\\s*[:：]\\s*(.*)`)) ?? [])[1]?.trim() ?? "";
+    const plan = /협찬/.test(doc.subject);
+    const sku = plan ? skuOfPrefix(f("협찬 상품")) : (() => { const hit = skusInText(doc.body.split(/\r?\n/)[0]); return hit.length === 1 ? hit[0] : null; })();
+    const date = plan ? dateIn(f("노출일")) : dateIn((doc.body.match(/((?:20\d{2}\s*[.\-/년]\s*)?\d{1,2}\s*(?:[.\-/]|월\s*)\s*\d{1,2}\s*일?)\s*부터/) ?? [])[1] ?? "");
+    const kind = cls(KIND, plan ? f("노출처") : f("유입 검색어") || doc.body);
+    if (!sku || !date) throw new Error("협찬·급증 서류의 상품·날짜 불확실");
+    expo.push({ sku_id: sku.sku_id, date: iso(date), kind: kind && kind !== "?" ? kind : null, doc: doc.id, plan, note: (plan ? f("비고") : f("유입 검색어")).slice(0, 60) });
+    return kind && kind !== "?" ? [{ doc_id: doc.id, type: "exposure", sku_id: sku.sku_id, date: iso(date), kind }] : [];
+  };
+  const expo = []; // 이 턴에 새로 읽은 셀럽 착용
 
   const readDoc = (doc) => {
     const subj = doc.subject ?? "";
@@ -278,6 +314,8 @@ export function handle({ round, state, skus, base, tables, inbox, fresh, memory,
     if (/정산 ?내역/.test(subj)) return readSettlement(doc);
     if (/상담 ?티켓/.test(subj)) return readTicket(doc);
     if (/자금일보/.test(subj)) return readRate(doc, "inspection_crew_day", /검품.*일당|일당.*검품/, /(\d+)\s*조분/);
+    if (/입고예정/.test(subj)) return readFulfil(doc);
+    if (/협찬 ?일정|판매 ?급증/.test(subj)) return readExposure(doc);
     if (/지출품의/.test(subj)) return readRate(doc, "reorder_meeting", /리오더 ?회의/, /(\d+)\s*회분/);
     return []; // 카톡·위챗 캡처, 화이트보드, 단순 변심 내역: 넣을 칸이 확실하지 않아 비운다
   };
@@ -290,14 +328,76 @@ export function handle({ round, state, skus, base, tables, inbox, fresh, memory,
 
   // ── 조치 ──
   try {
-    const can = (t) => (state.actions ?? []).includes(t) && ["reorder_now", "inspect_first", "reorder_scale"].includes(t);
+    const OK = ["reorder_now", "inspect_first", "reorder_scale"]; // 승인받은 것만. 예약 배송은 취소 비용(21일 안에 미입고 시 장당 2만 원) 때문에 걸지 않는다
+    const can = (t) => (state.actions ?? []).includes(t) && OK.includes(t);
     const act = (type, sku_id, value, reason) => { if (can(type)) actions.push({ type, sku_id, value, reason: reason.slice(0, 300) }); };
     const day = round.day ?? 0;
-    // 검품 조(이도겸 파트장과 약속): 전날 검품 대기가 12,000장을 넘을 때만 2조. 아니면 우리가 올린 값을 놓아 1조로 돌린다
+    const n0 = (x) => Math.round(x).toLocaleString("ko-KR");
+    const eok = (x) => `${(x / 1e8).toFixed(1)}억`;
+    const md = (isoDate) => `${Number(isoDate.slice(5, 7))}/${Number(isoDate.slice(8, 10))}`;
+
+    // 1) 검품 조(이도겸 파트장과 약속): 전날 검품 대기가 12,000장을 넘을 때만 2조. 아니면 우리가 올린 값을 놓아 1조로 돌린다
     const stuck = skus.reduce((a, s) => a + (s.in_inspection ?? 0), 0);
     if (state.levers && "inspectors" in state.levers) {
       if (stuck > 12000) levers.inspectors = 2;
       else if (state.lever_from?.inspectors === "tool") levers.inspectors = null;
+    }
+
+    // 2) 리오더 전에 통장 잔고부터 본다(석영모 팀장과 약속). 한 턴의 지금 리오더 발주액은 잔고의 15%까지
+    const cashRows = tables?.cash_daily ?? [];
+    const balance = Number(cashRows.length ? cashRows[cashRows.length - 1].balance : NaN);
+    let budget = Number.isFinite(balance) ? Math.max(0, balance) * 0.15 : 0; // 잔고를 못 읽으면 리오더를 걸지 않는다
+    const cashNote = (cost) => (Number.isFinite(balance) ? `전날 잔고 ${eok(balance)} 확인, 발주액 ${eok(cost)}.` : "");
+
+    const daily = (s) => { const d = 7 - (s.stockout_days_7d ?? 0); return d > 0 ? (s.sold_7d ?? 0) / d : 0; };
+    const avail = (s, untilIso) => (s.on_hand ?? 0) + (s.in_inspection ?? 0) + (s.on_order ?? []).filter((o) => !untilIso || o.ship_date <= untilIso).reduce((a, o) => a + o.qty, 0);
+    const IN_DAYS = 7; // 공장 출고 뒤 운송·검품에 드는 날(어림)
+    const done = new Set();
+    const reorder = (s, qty, why) => {
+      if (!can("reorder_now") || !s.scheduled || s.recalled || done.has(s.sku_id)) return false;
+      qty = Math.min(30000, Math.max(Math.round(qty), s.moq ?? 1));
+      const cost = qty * (s.unit_cost ?? 0);
+      if (cost > budget) return false; // 잔고 한도를 넘으면 걸지 않는다
+      budget -= cost; done.add(s.sku_id); mem.reordered[s.sku_id] = day;
+      act("reorder_now", s.sku_id, qty, `${why} ${cashNote(cost)}`);
+      return true;
+    };
+
+    // 3) 셀럽 착용(협찬 공문·판매 급증 알림): 노출 전에 들어올 수 있으면 지금 리오더, 그 상품은 검품 우선
+    const SPARE = 21; // 여유 날: 노출 뒤 더 팔릴 양을 평소 3주치로 본다(25FW 로고 스웻셔츠는 무대 착용 뒤 품절됐고 13일 뒤에야 리오더했다)
+    for (const e of expo) {
+      const s = bySku.get(e.sku_id); if (!s) continue;
+      const d = daily(s), lead = s.factory_leadtime_days ?? 0;
+      const toExpo = Math.round((new Date(`${e.date}T00:00:00Z`) - today) / DAY);
+      const arrive = day + lead + IN_DAYS;
+      const label = e.plan ? `협찬 공문 ${e.doc}: ${md(e.date)} ${e.kind ?? "노출"}` : `판매 급증 알림 ${e.doc}: ${md(e.date)}부터 ${e.note || "유입 급증"}`;
+      act("inspect_first", s.sku_id, true, `${label}. 이 상품 물량을 검품 줄 맨 앞으로 보내 노출 수요에 맞춘다(검품 대기 ${n0(s.in_inspection ?? 0)}장, 들어올 발주 ${n0(avail(s) - (s.on_hand ?? 0) - (s.in_inspection ?? 0))}장).`);
+      if (arrive > SEASON_DAYS - 14) continue; // 시즌 끝 2주 전까지 못 들어오면 걸지 않는다
+      if (e.plan && toExpo > 0) {
+        const left = avail(s, e.date) - d * toExpo;
+        const size = d * (lead + SPARE) - left;
+        const reach = lead + IN_DAYS <= toExpo ? "노출 전에 들어온다" : `노출 ${lead + IN_DAYS - toExpo}일 뒤에 들어온다`;
+        if (size > 0) reorder(s, size, `${label}까지 ${toExpo}일. 공장 ${lead}일+입고·검품 ${IN_DAYS}일이라 ${reach}. 하루 ${n0(d)}장×(공장 ${lead}+여유 ${SPARE}일) − 노출일 예상 재고 ${n0(left)}장 = ${n0(size)}장.`);
+      } else {
+        const size = d * (lead + IN_DAYS) - avail(s); // 이미 오른 판매 속도가 입고 때까지 이어진다고 본다
+        if (size > 0) reorder(s, size, `${label}. 최근 7일 하루 ${n0(d)}장×(공장 ${lead}+입고·검품 ${IN_DAYS}일) − 재고·발주 ${n0(avail(s))}장 = ${n0(size)}장.`);
+      }
+    }
+    mem.exposures.push(...expo);
+    const expoSkus = new Set(mem.exposures.map((e) => e.sku_id));
+
+    // 4) 상품마다: 정기 리오더가 시즌 안에 못 들어오면 멈추고, 재고가 0인데 물량이 대기 중이면 검품 우선
+    const nextMeeting = 14; // 정기 회의는 4주마다라 평균 2주 뒤에 결정된다고 본다
+    for (const s of skus) {
+      if (!s.launched && !s.scheduled) continue;
+      const lead = s.factory_leadtime_days ?? 0;
+      const arrive = day + nextMeeting + lead + IN_DAYS;
+      if (arrive >= SEASON_DAYS && !expoSkus.has(s.sku_id) && s.overrides?.reorder_scale !== 0) {
+        act("reorder_scale", s.sku_id, 0, `공장 ${lead}일: 다음 정기 회의(약 ${day + nextMeeting}일째)에 걸어도 ${arrive}일째에 들어와 시즌 ${SEASON_DAYS}일 안에 팔 날이 없다. 25FW에도 칭다오 리오더 800장이 시즌 안에 못 들어와 재고 평가손이 됐다. 이 상품만 정기 리오더를 멈춘다.`);
+      }
+      if ((s.on_hand ?? 0) === 0 && ((s.in_inspection ?? 0) > 0) && !expoSkus.has(s.sku_id) && !s.overrides?.inspect_first) {
+        act("inspect_first", s.sku_id, true, `창고 재고 0장인데 검품 대기 ${n0(s.in_inspection)}장: 팔 물건이 검품 줄에 묶여 있어 맨 앞으로 보낸다(전체 검품 대기 ${n0(stuck)}장).`);
+      }
     }
   } catch (e) { mem.skipped.push(`조치: ${e.message}`.slice(0, 120)); }
 
